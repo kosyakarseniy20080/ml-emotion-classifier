@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - API_TOKEN=secret_token_123
+    volumes:
+      - ./model_artifacts:/app/model_artifacts # Монтирование чекпоинта
+
+  frontend:
+    image: python:3.9-slim
+    working_dir: /app
+    command: bash -c "pip install streamlit requests && streamlit run app/main.py --server.port 8501 --server.address 0.0.0.0"
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./app:/app
+    environment:
+      - API_URL=http://api:8000
+      - API_KEY=secret_token_123
+    depends_on:
+      - api
